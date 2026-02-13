@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Holographic BMI Terminal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    
+    <style>
+        :root {
+            --hologram-blue: #00eaff;
+            --neon-purple: #bc13fe;
+            --bg-dark: #010101;
+            --font-main: 'Open Sans', sans-serif;
+        }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            background: var(--bg-dark);
+            font-family: var(--font-main);
+            color: var(--hologram-blue);
+            overflow: hidden;
+            display: flex; justify-content: center; align-items: center;
+            perspective: 1200px;
+        }
+
+        /* Background: Hologram Grid */
+        .hologram-grid {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: 
+                linear-gradient(to right, rgba(0, 234, 255, 0.1) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 234, 255, 0.1) 1px, transparent 1px);
+            background-size: 40px 40px;
+            transform: rotateX(60deg) translateZ(-200px);
+            animation: gridScroll 20s linear infinite;
+            z-index: 1; opacity: 0.5;
+        }
+
+        @keyframes gridScroll {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 400px; }
+        }
+
+        #particles-js { position: absolute; width: 100%; height: 100%; z-index: 2; }
+
+        /* Main Panel */
+        .hologram-panel {
+            position: relative; z-index: 10;
+            width: 420px; padding: 40px;
+            background: rgba(0, 234, 255, 0.05);
+            border: 1px solid var(--hologram-blue);
+            backdrop-filter: blur(8px);
+            box-shadow: 0 0 30px rgba(0, 234, 255, 0.2), inset 0 0 20px rgba(0, 234, 255, 0.1);
+            transform: rotateX(10deg);
+            animation: floatPanel 4s ease-in-out infinite;
+        }
+
+        @keyframes floatPanel {
+            0%, 100% { transform: rotateX(10deg) translateY(0px); }
+            50% { transform: rotateX(10deg) translateY(-10px); }
+        }
+
+        h2 {
+            font-weight: 300; letter-spacing: 6px; text-align: center;
+            margin-bottom: 30px; text-shadow: 0 0 15px var(--hologram-blue);
+        }
+
+        .input-group { margin-bottom: 20px; }
+
+        input {
+            width: 100%; background: rgba(0, 20, 40, 0.6);
+            border: 1px solid var(--hologram-blue);
+            padding: 12px; color: #fff; font-family: var(--font-main);
+            text-align: center; font-size: 1.1rem; box-sizing: border-box;
+            outline: none; transition: 0.3s;
+        }
+
+        input:focus {
+            box-shadow: 0 0 15px var(--hologram-blue);
+            border-color: #fff;
+        }
+
+        /* Button Container */
+        .btn-container { display: flex; gap: 10px; margin-top: 25px; }
+
+        button {
+            flex: 1; padding: 12px; font-family: var(--font-main);
+            font-weight: 700; cursor: pointer; transition: 0.3s;
+            text-transform: uppercase; letter-spacing: 2px;
+            background: transparent;
+        }
+
+        .btn-scan {
+            border: 1px solid var(--hologram-blue);
+            color: var(--hologram-blue);
+            box-shadow: 0 0 10px rgba(0, 234, 255, 0.3);
+        }
+
+        .btn-scan:hover {
+            background: var(--hologram-blue); color: #000;
+            box-shadow: 0 0 30px var(--hologram-blue);
+        }
+
+        .btn-clear {
+            border: 1px solid var(--neon-purple);
+            color: var(--neon-purple);
+            font-weight: 400;
+        }
+
+        .btn-clear:hover {
+            background: var(--neon-purple); color: #fff;
+            box-shadow: 0 0 20px var(--neon-purple);
+        }
+
+        #result-area {
+            margin-top: 30px; min-height: 80px;
+            border-top: 1px solid rgba(0, 234, 255, 0.2);
+            padding-top: 20px; text-align: center;
+        }
+
+        .bmi-score {
+            font-size: 3.5rem; font-weight: 700;
+            text-shadow: 0 0 20px var(--hologram-blue);
+            margin: 0;
+        }
+
+        .flash-effect {
+            animation: flash 0.5s ease-out;
+        }
+
+        @keyframes flash {
+            0% { filter: brightness(1) white; opacity: 1; }
+            50% { filter: brightness(10); opacity: 0.5; }
+            100% { filter: brightness(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hologram-grid"></div>
+    <div id="particles-js"></div>
+
+    <div class="hologram-panel" id="mainPanel">
+        <h2>BIOMETRIC DATA</h2>
+        
+        <div class="input-group">
+            <input type="number" id="weight" placeholder="WEIGHT (KG)">
+        </div>
+        <div class="input-group">
+            <input type="number" id="height" placeholder="HEIGHT (CM)">
+        </div>
+
+        <div class="btn-container">
+            <button class="btn-scan" onclick="calculateBMI()">Analyze</button>
+            <button class="btn-clear" onclick="clearData()">Clear</button>
+        </div>
+
+        <div id="result-area">
+            <div style="opacity: 0.4; font-size: 0.8rem;">STANDING BY...</div>
+        </div>
+    </div>
+
+    <script>
+        // Particles Config for Space Stars
+        particlesJS("particles-js", {
+            "particles": {
+                "number": { "value": 100 },
+                "size": { "value": 2 },
+                "line_linked": { "enable": false },
+                "move": { "speed": 0.5, "direction": "top" }
+            }
+        });
+
+        function calculateBMI() {
+            const w = document.getElementById('weight').value;
+            const h = document.getElementById('height').value / 100;
+            const res = document.getElementById('result-area');
+            const panel = document.getElementById('mainPanel');
+
+            if (w > 0 && h > 0) {
+                // Add Flash Effect
+                panel.classList.add('flash-effect');
+                setTimeout(() => panel.classList.remove('flash-effect'), 500);
+
+                const bmi = (w / (h * h)).toFixed(1);
+                let status = bmi < 18.5 ? "UNDERWEIGHT" : bmi < 25 ? "OPTIMAL" : "OVERLOAD";
+                
+                res.innerHTML = `
+                    <div class="bmi-score">${bmi}</div>
+                    <div style="letter-spacing: 4px; font-size: 0.9rem;">STATUS: ${status}</div>
+                `;
+            } else {
+                res.innerHTML = "<div style='color:red'>INVALID INPUT</div>";
+            }
+        }
+
+        function clearData() {
+            document.getElementById('weight').value = "";
+            document.getElementById('height').value = "";
+            document.getElementById('result-area').innerHTML = 
+                "<div style='opacity: 0.4; font-size: 0.8rem;'>SYSTEM RESET... STANDING BY</div>";
+            
+            // Subtle flash for clear action
+            const panel = document.getElementById('mainPanel');
+            panel.style.boxShadow = "0 0 50px #bc13fe";
+            setTimeout(() => {
+                panel.style.boxShadow = "0 0 30px rgba(0, 234, 255, 0.2)";
+            }, 300);
+        }
+    </script>
+</body>
+</html>
